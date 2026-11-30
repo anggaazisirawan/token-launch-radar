@@ -14,6 +14,8 @@
 // rule's own words, never a claim that no token exists. Protocols whose record does carry a token are
 // kept in their own view (the live set) at the market's value, never mixed into the ranked board.
 
+import { farmPlan } from './farm.ts';
+
 export interface SnapshotProtocol {
   slug: string;
   name: string;
@@ -269,71 +271,4 @@ export function buildReview(snapshot: Snapshot): Review {
     global_multiple: round4(multiples.global),
     benchmarks: multiples.benchmarks,
   };
-}
-
-/** Rough gas for one transaction on the protocol's first chain, in whole cents. */
-function gasCents(chain: string): number {
-  const c = chain.toLowerCase();
-  if (c === 'ethereum') return 400;
-  if (c === 'solana') return 1;
-  if (c === 'base' || c === 'optimism' || c === 'arbitrum') return 5;
-  if (c === 'bnb chain' || c === 'bsc') return 20;
-  if (c === 'polygon' || c === 'avalanche') return 2;
-  return 30;
-}
-
-const money = (cents: number): string => (cents >= 100 ? `$${(cents / 100).toFixed(2)}` : `${cents}c`);
-
-/** How much one farm position should carry, scaled to the protocol's own size. */
-function capital(p: SnapshotProtocol): number {
-  if (p.tvl_usd >= 5_000_000_000) return 250;
-  if (p.tvl_usd >= 1_000_000_000) return 150;
-  if (p.tvl_usd >= 100_000_000) return 100;
-  return 50;
-}
-
-/** The protocol's own action, in the words of its category. */
-function action(p: SnapshotProtocol, cap: number, chain: string): { text: string; cost: string; time: string } {
-  const c = (p.category ?? '').toLowerCase();
-  const n = p.name;
-  const gas = money(gasCents(chain));
-  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral') || c.includes('credit'))
-    return { text: `Supply $${cap} USDC to ${n} on ${chain} and keep it lent out for the qualifying window`, cost: `~${gas} gas`, time: '10 min' };
-  if (c.includes('dex') || c.includes('liquidity') || c.includes('farm') || c.includes('market maker'))
-    return { text: `Add $${cap} of USDC/ETH liquidity to ${n}'s deepest pool on ${chain} and keep it in range`, cost: `~${gas} gas + slippage on entry`, time: '20 min' };
-  if (c.includes('derivative') || c.includes('option') || c.includes('perpetual') || c.includes('basis'))
-    return { text: `Open a small hedged position (borrow against $${cap} of collateral, or trade one round trip) on ${n}`, cost: `~${gas} gas + ~1% round-trip`, time: '25 min' };
-  if (c.includes('rwa') || c.includes('treasury'))
-    return { text: `Mint or subscribe to ${n}'s tokenised asset with $${cap} USDC on ${chain} and hold the receipt token`, cost: `~${gas} gas, KYC may cost $0`, time: '30 min' };
-  if (c.includes('yield'))
-    return { text: `Deposit $${cap} into ${n}'s highest-yield vault on ${chain} and leave it compounding`, cost: `~${gas} gas`, time: '10 min' };
-  if (c.includes('prediction'))
-    return { text: `Take two small positions on ${n} (one YES, one NO on separate markets) to show a funded wallet`, cost: `~${gas} gas + ~2% spread`, time: '15 min' };
-  if (c.includes('ai') || c.includes('agent'))
-    return { text: `Run ${n}'s agent or API once with a funded wallet, then stake any points it issues`, cost: `~${gas} gas + 1 API call`, time: '20 min' };
-  return { text: `Use ${n}'s main product on ${chain} with $${cap} and keep the position open`, cost: `~${gas} gas`, time: '15 min' };
-}
-
-/** Six to eight concrete steps: what to do, what it costs, how long it takes. */
-export function farmPlan(p: SnapshotProtocol, s: Score): string[] {
-  const chain = p.chains.length > 0 ? p.chains[0]! : 'its main chain';
-  const cap = capital(p);
-  const gas = gasCents(chain);
-  const holdDays = s.age_days !== null && s.age_days < 365 ? 60 : 45;
-  const carry = Math.max(1, Math.round((cap * 0.05 * holdDays) / 365));
-  const act = action(p, cap, chain);
-  const steps = [
-    `Stand up a fresh wallet and bridge $${cap} USDC to ${chain} through that chain's canonical bridge; keep $10 aside for gas. Cost: ~${money(gas * 2)} bridge and gas. Time: 5 to 15 min.`,
-    `${act.text}. Cost: ${act.cost}. Time: ${act.time}.`,
-    `Register the wallet on ${p.name}'s own points, season or waitlist page and in its Discord, before any snapshot date; save the tx hashes. Cost: $0. Time: 10 min.`,
-    `Qualify the wallet with three small transactions in the first two weeks (a second deposit, a partial withdrawal and one swap); gas only. Cost: ~${money(gas * 3)}. Time: 20 min a week.`,
-    `Keep the $${cap} position open for ${holdDays} days; at a 5% stable yield the carry you give up is about $${carry}. Cost: ~$${carry} carry. Time: ${holdDays} days.`,
-    `Set a calendar check for ${p.name}'s announcements; when a token or snapshot is named, hold until the claim date and then withdraw. Cost: ~${money(gas)} gas to exit. Time: 10 min.`,
-  ];
-  if (p.tvl_usd < 25_000_000) {
-    steps.push(
-      `Size down if needed: a protocol this small (${Math.round(p.tvl_usd / 1_000_000)}M TVL) can slip in TVL fast, so cap the position at 5% of its TVL and re-check weekly. Cost: $0. Time: 5 min a week.`,
-    );
-  }
-  return steps.map((s2) => (s2.length > 600 ? `${s2.slice(0, 597)}...` : s2));
 }
