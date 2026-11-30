@@ -13,13 +13,15 @@
         <div class="titles">
           <h1>Launch Radar</h1>
           <p class="sub">
-            Every protocol whose DefiLlama record carries no token, ranked by the value a token would carry
-            if the record stayed as it is.
+            Every protocol whose DefiLlama record carries no token, priced by what its category and its size
+            already trade at — then ranked, with a costed plan to farm it.
           </p>
         </div>
       </div>
       <dl class="stats" id="stats"></dl>
     </header>
+
+    <section class="hero" id="hero"></section>
 
     <section class="controls">
       <label class="field search">
@@ -45,14 +47,21 @@
       <div class="tablehead" id="head"></div>
       <div class="rows" id="rows"></div>
       <p class="empty" id="empty" hidden>No protocol matches these filters.</p>
+
       <footer class="foot">
-        <p>
-          <b>Model.</b> Implied value = TVL × the multiple its category already trades at in this snapshot
-          (median market cap ÷ TVL over the category's live protocols, at least three comparables) × a damped
-          seven-day growth factor × a maturity factor for how long it has run with no token. Same function for
-          every row; no name is special-cased.
-        </p>
-        <p class="fine" id="provenance"></p>
+        <div class="model">
+          <h3>The model, in full</h3>
+          <p>
+            <b>Implied value</b> = TVL × multiple × seven-day momentum × maturity. The multiple is the
+            average of two numbers read off the snapshot's own live protocols: the median market cap ÷ TVL
+            of the protocol's <i>category</i>, and a <i>size curve</i> fitted by least squares over every
+            protocol that already trades. The curve is measured on the half of those protocols it was not
+            fitted on — the error is stated below. Momentum damps a seven-day move to at most ±12%, and
+            maturity rises with the days a protocol has run with no token.
+          </p>
+          <p class="fine" id="provenance"></p>
+        </div>
+        <dl class="catstats" id="catstats"></dl>
       </footer>
     </main>
 

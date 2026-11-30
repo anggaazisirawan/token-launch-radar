@@ -66,8 +66,17 @@ function trim(s: string, max = 600): string {
   return `${at > 0 ? cut.slice(0, at) : cut}...`;
 }
 
+export interface Plan {
+  steps: string[];
+  /** Everything the plan costs in dollars: five on-chain transactions at the chain's gas, plus the
+   *  carry the locked position gives up at a 5% stable yield over the hold. */
+  cost_usd: number;
+  days: number;
+  capital_usd: number;
+}
+
 /** Six to eight concrete steps: what to do, what it costs, how long it takes. */
-export function farmPlan(p: SnapshotProtocol, s: Score): string[] {
+export function farmPlan(p: SnapshotProtocol, s: Score): Plan {
   const chain = p.chains.length > 0 ? p.chains[0]! : 'its main chain';
   const cap = capital(p);
   const gas = gasCents(chain);
@@ -91,5 +100,6 @@ export function farmPlan(p: SnapshotProtocol, s: Score): string[] {
       `Size down if needed: a protocol this small (${Math.round(p.tvl_usd / 1_000_000)}M TVL) can slip in TVL fast, so cap the position at 5% of its TVL and re-check weekly. Cost: $0. Time: 5 min a week.`,
     );
   }
-  return steps.map((step) => trim(step));
+  const cost_usd = Math.round((gas * 5) / 100 + carry);
+  return { steps: steps.map((step) => trim(step)), cost_usd, days: holdDays, capital_usd: cap };
 }
