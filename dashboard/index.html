@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Launch Radar — pre-token protocol board</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand">
+        <div class="scope" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="titles">
+          <h1>Launch Radar</h1>
+          <p class="sub">
+            Every protocol whose DefiLlama record carries no token, ranked by the value a token would carry
+            if the record stayed as it is.
+          </p>
+        </div>
+      </div>
+      <dl class="stats" id="stats"></dl>
+    </header>
+
+    <section class="controls">
+      <label class="field search">
+        <span>Search</span>
+        <input id="q" type="search" placeholder="protocol, category or chain" autocomplete="off" />
+      </label>
+      <div class="field">
+        <span>Category</span>
+        <div class="chips" id="cats"></div>
+      </div>
+      <label class="field">
+        <span>Chain</span>
+        <select id="chain"></select>
+      </label>
+      <label class="toggle"><input id="watch" type="checkbox" /> Watchlist only</label>
+      <div class="views" role="tablist">
+        <button class="tab on" data-view="board" role="tab">Pre-token board</button>
+        <button class="tab" data-view="live" role="tab">Token already trades</button>
+      </div>
+    </section>
+
+    <main>
+      <div class="tablehead" id="head"></div>
+      <div class="rows" id="rows"></div>
+      <p class="empty" id="empty" hidden>No protocol matches these filters.</p>
+      <footer class="foot">
+        <p>
+          <b>Model.</b> Implied value = TVL × the multiple its category already trades at in this snapshot
+          (median market cap ÷ TVL over the category's live protocols, at least three comparables) × a damped
+          seven-day growth factor × a maturity factor for how long it has run with no token. Same function for
+          every row; no name is special-cased.
+        </p>
+        <p class="fine" id="provenance"></p>
+      </footer>
+    </main>
+
+    <aside class="panel" id="panel" hidden></aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <script src="../data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
