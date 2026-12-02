@@ -68,8 +68,7 @@ function trim(s: string, max = 600): string {
 
 export interface Plan {
   steps: string[];
-  /** Everything the plan costs in dollars: five on-chain transactions at the chain's gas, plus the
-   *  carry the locked position gives up at a 5% stable yield over the hold. */
+  /** Five on-chain transactions at the chain's gas, plus the carry the locked position gives up. */
   cost_usd: number;
   days: number;
   capital_usd: number;

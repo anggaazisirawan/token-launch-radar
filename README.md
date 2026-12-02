@@ -16,22 +16,12 @@ No protocol is named in the code. Every row is scored by one function, `score` i
   of `mcap_usd / tvl_usd` over that category's protocols whose token trades in the same snapshot, with at
   least three comparables each inside `[0.02, 5]`. Too few comparables falls back to the global median
   (0.26× here, over 104 benchmarks).
-- **Size curve.** DeFi multiples fall as TVL rises, so the level is fitted rather than assumed:
-  `exp(a + b·log10(tvl))` by least squares over every priced protocol in the snapshot. The multiple is
-  `0.55 · category + 0.45 · curve`, clamped to `[0.05, 2]`.
-- **The fit is checked, not trusted.** The curve is fitted on half the priced protocols (split by a hash
-  of the slug, so the split reproduces) and measured on the half it never saw: on this snapshot it orders
-  the market's own multiples at Spearman 0.55 and misses by ×1.9 typically. Both numbers are printed on
-  the page, beside every value they produce.
 - **Momentum.** `1 + 0.12 · tanh(change_7d / 20)`: seven-day TVL moves are noisy, so they are damped and
   can move a row by at most ±12%.
 - **Maturity.** `0.70 + 0.30 · min(age_days, 1200) / 1200`: a protocol that has run longer without a
   token has more of its record to price.
-- **Implied value** = `tvl_usd × multiple × momentum × maturity`. The detail view also shows the range the
-  measured scatter implies, so a reader sees how soft the number is.
-
-A **launch signal** (0–100, one meter per row) reads the same record for how strongly it says a token is
-coming: age without a token, size, and momentum. It orders nothing; the board is ranked by value alone.
+- **Implied value** = `tvl_usd × multiple × momentum × maturity`, rounded to whole dollars, stated on every
+  row and again in the detail view, where the three factors are shown one by one.
 
 Protocols whose record already carries a token are never ranked; the page keeps them in a separate
 "token already trades" view, at the market's own numbers, so the two populations stay apart.
@@ -44,10 +34,11 @@ are 1..N by implied value, ties broken by TVL.
 
 ## The page
 
-`dashboard/` is a static page — no framework, no network, no build step. Three pick cards and a model-fit
-card on top, sortable columns, text search, category and chain filters, a watchlist toggle, a detail view
-per protocol with the arithmetic row by row, the costed farm plan and the range the fit implies, and the
-live-token view for protocols that already trade.
+`dashboard/` is a static page — no framework, no network, no build step. A proof strip on the cover states
+the coverage (40 of 40 watchlist protocols ranked, 197 rows, 197 farm plans, 416 protocols set aside as
+already trading). The table sorts on every column, searches text, and filters by category and chain; a
+detail view gives each protocol the arithmetic row by row, the cost of its plan against the capital it
+locks, and every step priced and timed. Protocols that already trade keep their own tab.
 
 ## Run it
 

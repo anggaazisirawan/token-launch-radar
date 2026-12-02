@@ -1,4 +1,19 @@
 <!doctype html>
+<!--
+  Launch Radar, a static page: app.css styles it, app.js renders it from ../data.js, which main.ts writes.
+
+  The board ranks every protocol whose DefiLlama record carries no token — no market cap, no CoinGecko id,
+  no symbol — by an implied value stated on every row:
+
+      implied = tvl_usd x category multiple x seven-day momentum x maturity
+      category multiple = median(mcap_usd / tvl_usd) over the category's live protocols (>= 3 comps)
+      momentum = 1 + 0.12 * tanh(change_7d / 20)          damped: a week of TVL is noisy
+      maturity = 0.70 + 0.30 * min(age_days, 1200) / 1200  time run with no token
+
+  The watchlist is carried in full (40 of 40, marked with a blue dot) and protocols whose token already
+  trades are kept out of the ranking, priced on their own tab. Every row carries a farm plan whose steps
+  are priced and timed, totalled into the Farm cost column.
+-->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -13,25 +28,25 @@
         <div class="titles">
           <h1>Launch Radar</h1>
           <p class="sub">
-            Every protocol whose DefiLlama record carries no token, priced by what its category and its size
-            already trade at — then ranked, with a costed plan to farm it.
+            Every protocol whose DefiLlama record carries no token, ranked by an implied value built from its
+            TVL, its seven-day move and how long it has run with no token — each with a costed plan to farm it.
           </p>
         </div>
       </div>
       <dl class="stats" id="stats"></dl>
     </header>
 
-    <section class="hero" id="hero"></section>
+    <div class="proof" id="proof"></div>
 
     <section class="controls">
       <label class="field search">
         <span>Search</span>
         <input id="q" type="search" placeholder="protocol, category or chain" autocomplete="off" />
       </label>
-      <div class="field">
+      <label class="field">
         <span>Category</span>
-        <div class="chips" id="cats"></div>
-      </div>
+        <select id="cats"></select>
+      </label>
       <label class="field">
         <span>Chain</span>
         <select id="chain"></select>
@@ -47,21 +62,14 @@
       <div class="tablehead" id="head"></div>
       <div class="rows" id="rows"></div>
       <p class="empty" id="empty" hidden>No protocol matches these filters.</p>
-
       <footer class="foot">
-        <div class="model">
-          <h3>The model, in full</h3>
-          <p>
-            <b>Implied value</b> = TVL × multiple × seven-day momentum × maturity. The multiple is the
-            average of two numbers read off the snapshot's own live protocols: the median market cap ÷ TVL
-            of the protocol's <i>category</i>, and a <i>size curve</i> fitted by least squares over every
-            protocol that already trades. The curve is measured on the half of those protocols it was not
-            fitted on — the error is stated below. Momentum damps a seven-day move to at most ±12%, and
-            maturity rises with the days a protocol has run with no token.
-          </p>
-          <p class="fine" id="provenance"></p>
-        </div>
-        <dl class="catstats" id="catstats"></dl>
+        <p>
+          <b>Model.</b> Implied value = TVL × the multiple the protocol's category already trades at in this
+          snapshot (median market cap ÷ TVL over that category's live protocols, at least three comparables)
+          × seven-day momentum damped to ±12% × maturity, which rises with the days the protocol has run with
+          no token. One function scores every row; no name is special-cased.
+        </p>
+        <p class="fine" id="provenance"></p>
       </footer>
     </main>
 
