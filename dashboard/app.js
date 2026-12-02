@@ -221,7 +221,13 @@ function boardRow(r) {
     el('div', 'tvl', usd(r.tvl_usd)),
     el('div', `delta ${r.change_7d === null ? 'flat' : r.change_7d >= 0 ? 'up' : 'down'}`, pct(r.change_7d)),
     el('div', 'age', maturity(r.age_days)),
-    el('div', 'value', usd(r.implied_value_usd)),
+    (() => {
+      const v = el('div', 'value', usd(r.implied_value_usd));
+      const why = el('div', 'valuewhy');
+      why.textContent = `× ${r.multiple.toFixed(2)} · ${r.multiple_source === 'category' ? `${r.comps} comps` : `global of ${DATA.benchmarks}`}`;
+      v.append(why);
+      return v;
+    })(),
     el('div', 'cost', `$${r.farm_cost_usd} · ${r.farm_days}d`),
   );
   return row;
