@@ -79,6 +79,10 @@ const payload = {
   live_size: review.live.length,
   watchlist_on_board: board.filter((r) => r.on_watchlist).length,
   trading_count: snapshot.protocols.filter((p) => p.mcap_usd !== null || p.gecko_id !== null || p.symbol !== null).length,
+  set_aside_count:
+    snapshot.protocols.length -
+    board.length -
+    snapshot.protocols.filter((p) => p.mcap_usd !== null || p.gecko_id !== null || p.symbol !== null).length,
   global_multiple: review.global_multiple,
   benchmarks: review.benchmarks,
   multiples: review.multiples,

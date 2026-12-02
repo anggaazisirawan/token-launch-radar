@@ -66,11 +66,15 @@ function drawStats() {
   const proof = $('proof');
   proof.innerHTML = '';
   const marks = [
-    [`${DATA.watchlist_on_board}/${DATA.watchlist_size}`, 'watchlist protocols ranked, the floor not the ceiling'],
-    [`${DATA.board_size}`, 'pre-token rows, ranks 1 to ' + DATA.board_size + ' by implied value'],
-    [`${DATA.board_size}`, 'farm plans, each step priced and timed'],
-    [`${DATA.trading_count}`, 'protocols whose token already trades, priced separately'],
+    [`${DATA.watchlist_on_board}/${DATA.watchlist_size}`, 'watchlist protocols ranked'],
+    [`${DATA.board_size}`, `pre-token rows, ranks 1 to ${DATA.board_size}`],
+    [`${DATA.board_size}`, 'costed farm plans'],
+    [`${DATA.universe_size}`, `protocols accounted for (${DATA.trading_count} trading, ${DATA.set_aside_count} set aside)`],
   ];
+  $('modelline').textContent =
+    `implied value = TVL × category multiple (median ${mult(DATA.global_multiple)} over ${DATA.benchmarks} priced protocols) ` +
+    '× seven-day momentum (±12%) × maturity (0.70 to 1.00 by days with no token). One function, no name special-cased';
+
   for (const [value, label] of marks) {
     const span = document.createElement('span');
     const strong = document.createElement('b');

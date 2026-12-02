@@ -112,6 +112,11 @@ h1 {
 }
 .proof span { display: flex; align-items: baseline; gap: 6px; }
 .proof b { color: var(--amber); font: 600 13px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.model-line {
+  margin: 0 32px 10px;
+  color: var(--dim);
+  font: 10.5px/1.4 var(--mono);
+}
 
 /* ── controls ───────────────────────────────────────────────────────────── */
 .controls {
